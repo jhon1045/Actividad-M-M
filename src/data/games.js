@@ -1,0 +1,58 @@
+export const GAMES = [
+  {
+    id: "memory",
+    title: "Memoria de parejas",
+    description: "Encuentra las parejas de tarjetas iguales. Ejercita la memoria y la atención.",
+    icon: "🧠",
+    color: "from-emerald-400 to-teal-500",
+  },
+  {
+    id: "simon",
+    title: "Simón dice los colores",
+    description: "Repite la secuencia de colores que se ilumina. Pon a prueba tu concentración.",
+    icon: "🎨",
+    color: "from-purple-400 to-pink-500",
+  },
+  {
+    id: "reaction",
+    title: "Atrapa la estrella",
+    description: "Toca la estrella antes de que desaparezca. ¡Rapidez y atención!",
+    icon: "⭐",
+    color: "from-amber-400 to-orange-500",
+  },
+  {
+    id: "semaphore",
+    title: "Semáforo: avanza o espera",
+    description: "Avanza solo con luz verde y espera con la roja. Aprende a esperar tu turno.",
+    icon: "🚦",
+    color: "from-red-400 to-emerald-500",
+  },
+  {
+    id: "waitSignal",
+    title: "Espera la señal",
+    description: "No toques antes de tiempo: espera a que el círculo diga '¡YA!'. Pura paciencia.",
+    icon: "⏳",
+    color: "from-sky-400 to-blue-500",
+  },
+  {
+    id: "orderTap",
+    title: "Toca en orden",
+    description: "Encuentra y toca los números del 1 al 9 en orden. Ejercita la atención sostenida.",
+    icon: "🔢",
+    color: "from-indigo-400 to-violet-500",
+  },
+  {
+    id: "oddOneOut",
+    title: "Encuentra el intruso",
+    description: "Entre muchos iguales hay uno diferente. ¡Encuéntralo con atención!",
+    icon: "🔍",
+    color: "from-lime-400 to-green-500",
+  },
+  {
+    id: "simonSays",
+    title: "Simón dice (obedece con calma)",
+    description: "Solo actúa si la instrucción empieza con 'Simón dice'. Entrena el control de impulsos.",
+    icon: "🗣️",
+    color: "from-fuchsia-400 to-pink-500",
+  },
+];
