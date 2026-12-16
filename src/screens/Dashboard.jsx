@@ -45,7 +45,7 @@ export default function Dashboard({
         <LogoutButton t={t} onLogout={onLogout} />
       </div>
       <div className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full ${t.iconBg} ${t.accent} mb-2`}>
-        Ciclo {cycleNumber} · {cycleLabel}
+        {cycleLabel}
       </div>
       <p className={`${t.sub} mb-2`}>Elige una semana y empieza tu ejercicio de hoy.</p>
 
