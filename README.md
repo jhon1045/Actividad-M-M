@@ -1,103 +1,119 @@
 # Actividades MyM
 
-App de ejercicios semanales — React + Vite, con componentes separados,
-sistema de recompensas y progreso guardado en el navegador (localStorage).
+App de acompañamiento infantil: un programa de 6 semanas con 18 ejercicios
+guiados (respiración, control postural, movimiento y concentración), insignias
+semanales, un "súper regalo" al completar todo el ciclo, historial con
+impresión y una zona de juegos de atención y memoria.
 
-## Novedades de esta versión
+Es un proyecto personal, pensado para acompañar a un niño o una niña en su
+rutina diaria. No es un producto comercial ni un sistema clínico.
 
-- 🏅 **Insignia por semana**: al completar los 3 ejercicios de una semana, aparece
-  un modal con la insignia ganada.
-- 🎁 **Súper regalo final**: al completar las 6 semanas (18 ejercicios) se
-  desbloquea un modal especial de "Súper regalo".
-- 💾 **Progreso persistente**: usuario, ejercicios completados, historial e
-  insignias se guardan en `localStorage`. Si cierras el navegador o recargas
-  la página, nada se pierde. Solo se borra al pulsar "Cerrar sesión".
+## Stack
+
+- **Frontend:** React 18 + Vite 5 + Tailwind CSS 3, con iconos de `lucide-react`.
+- **Backend:** API REST propia con Node.js + Express 4, Mongoose 8 y
+  **MongoDB Atlas** como base de datos.
+- **Autenticación (opcional):** Firebase Authentication para entrar con Google
+  o Facebook. Si no está configurada, la app funciona con un login por nombre.
+- **Despliegue:** el frontend está publicado en Vercel y la API en Render.
+
+Todo el código es JavaScript (JSX); el proyecto no usa TypeScript.
 
 ## Estructura
 
 ```
-actividades-mym/
+.
 ├── index.html
-├── package.json
+├── package.json                 # frontend (Vite)
 ├── vite.config.js
 ├── tailwind.config.js
 ├── postcss.config.js
-└── src/
-    ├── main.jsx                 # punto de entrada
-    ├── App.jsx                  # estado global + navegación + lógica de recompensas
-    ├── index.css                # directivas de Tailwind
-    ├── data/
-    │   ├── weeks.js              # semanas, ejercicios y reglas generales
-    │   └── rewards.js            # insignias por semana + súper regalo
-    ├── theme/
-    │   └── theme.js              # colores de modo claro/oscuro
-    ├── utils/
-    │   └── helpers.js            # formatWhen, findWeekLabel
-    ├── hooks/
-    │   └── useLocalStorage.js    # hook para persistir estado en localStorage
-    ├── components/
-    │   ├── ConfirmModal.jsx      # modal de confirmación (borrar registro)
-    │   ├── RewardModal.jsx       # modal de insignia semanal / súper regalo
-    │   ├── Toast.jsx             # notificación flotante
-    │   ├── DarkToggle.jsx        # botón modo claro/oscuro
-    │   └── LogoutButton.jsx      # botón "Cerrar sesión"
-    └── screens/
-        ├── Login.jsx             # pantalla de inicio de sesión
-        ├── Dashboard.jsx         # pantalla principal (semanas, progreso, insignias)
-        ├── Detail.jsx            # detalle de un ejercicio
-        ├── Timer.jsx             # cronómetro del ejercicio
-        ├── Complete.jsx          # pantalla de ejercicio completado
-        └── History.jsx           # historial de ejercicios (incluye export a PDF)
+├── src/
+│   ├── main.jsx                 # punto de entrada
+│   ├── App.jsx                  # estado global, navegación y recompensas
+│   ├── firebase.js              # inicialización de Firebase Auth
+│   ├── data/                    # ciclos, ejercicios, insignias, avatares, videos
+│   ├── hooks/
+│   │   └── useDbState.js        # estado persistido en MongoDB (API)
+│   ├── screens/                 # Login, Dashboard, Detail, Timer, History, juegos...
+│   ├── games/                   # mini juegos de atención y memoria
+│   ├── components/              # modales, toasts, confeti, botones
+│   ├── utils/
+│   └── theme/
+└── server/                      # API REST (Node + Express + Mongoose)
+    ├── index.js
+    ├── models/UserState.js
+    ├── package.json
+    └── .env.example
 ```
 
-## Cómo correrlo en VS Code
+## Cómo correrlo en local
 
-1. Abre la carpeta `actividades-mym` en VS Code.
-2. Abre una terminal integrada (Ctrl + ñ / Cmd + J) y ejecuta:
+### 1. Frontend
 
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+cp .env.example .env     # y ajusta VITE_API_URL
+npm run dev
+```
 
-3. Levanta el servidor de desarrollo:
+Abre la URL que muestra la terminal (normalmente `http://localhost:5173`).
 
-   ```bash
-   npm run dev
-   ```
+### 2. Backend (API + MongoDB)
 
-4. Abre el enlace que te muestre la terminal (normalmente `http://localhost:5173`).
+```bash
+cd server
+npm install
+cp .env.example .env     # y completa MONGODB_URI
+npm start
+```
 
-## Cómo funciona la persistencia
+El servidor queda en `http://localhost:4000`. Para probarlo:
+`GET http://localhost:4000/api/health` debe responder `{"ok":true}`.
 
-`src/hooks/useLocalStorage.js` expone `useLocalStorageState(key, valorInicial)`,
-que se comporta igual que `useState` pero:
+En desarrollo, el frontend debe apuntar a esa API con
+`VITE_API_URL=http://localhost:4000/api`.
 
-- Al montar la app, lee el valor guardado en `localStorage` (si existe).
-- Cada vez que el valor cambia, lo vuelve a guardar automáticamente.
+## Variables de entorno
 
-En `App.jsx` se usa para: `userName`, `progress`, `history`, `rewardedWeeks`,
-`superGiftEarned` y `dark` (modo oscuro). Así, si el usuario ya inició sesión
-antes, al volver a abrir la app entra directo al panel principal con su
-progreso intacto.
+Ningún archivo `.env` se sube al repositorio: usa los `.env.example` como
+plantilla. Los nombres de las variables son:
 
-`onLogout` llama a `clearAllLocalStorage()`, que borra todas las claves de la
-app y regresa a la pantalla de login con todo en blanco.
+**Raíz del proyecto (frontend, las lee Vite en el build):**
 
-## Cómo funciona el sistema de recompensas
+| Variable | Para qué |
+| --- | --- |
+| `VITE_API_URL` | URL base de la API, incluyendo `/api` |
+| `VITE_FIREBASE_API_KEY` | Firebase Auth (opcional) |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Firebase Auth (opcional) |
+| `VITE_FIREBASE_PROJECT_ID` | Firebase Auth (opcional) |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Firebase Auth (opcional) |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase Auth (opcional) |
+| `VITE_FIREBASE_APP_ID` | Firebase Auth (opcional) |
 
-- `src/data/rewards.js` define un ícono/título/mensaje por cada semana
-  (`WEEK_REWARDS`) y uno especial para el `SUPER_GIFT`.
-- Cada vez que se termina un ejercicio (`finishExercise` en `App.jsx`), se
-  revisa si con eso se completó alguna semana completa, y si con eso se
-  completaron las 18 actividades.
-- Las recompensas nuevas se agregan a una cola (`rewardQueue`) y se muestran
-  una por una con `RewardModal.jsx`, para no encimar varios avisos si el
-  usuario completa una semana y el súper regalo al mismo tiempo.
-- En el panel principal (`Dashboard.jsx`) se ve una fila de insignias: las
-  ganadas se muestran a color, las pendientes en gris.
+**Carpeta `server/` (API):**
+
+| Variable | Para qué |
+| --- | --- |
+| `MONGODB_URI` | Cadena de conexión de MongoDB Atlas (secreto) |
+| `PORT` | Puerto del servidor (por defecto 4000; en Render lo asigna el servicio) |
+
+## Cómo se guarda el progreso
+
+Cada navegador guarda solo un identificador de perfil (`userId`) en
+`localStorage`. El nombre, el progreso, el historial y las insignias viven en
+MongoDB y se leen y escriben a través de la API:
+
+- `GET /api/health` — estado del servidor.
+- `GET /api/state/:userId` — estado completo del usuario (se pide una vez al cargar).
+- `PUT /api/state/:userId/:key` — actualiza un campo (`progress`, `history`, `avatar`, ...).
+- `POST /api/state/:userId/reset` — reinicia el estado al cerrar sesión.
+
+Si Firebase está configurado y el usuario entra con Google o Facebook, su
+`uid` reemplaza al identificador del dispositivo, así que conserva el mismo
+progreso en cualquier navegador.
 
 ## Notas
 
-- El export a PDF usa `window.print()` sobre el `#print-area` oculto dentro
-  de `History.jsx`.
-- Los estilos usan Tailwind CSS (ya incluido en `package.json`).
+- El historial se exporta a PDF con `window.print()` sobre un área de impresión.
+- Si la API no responde, la app lo avisa en pantalla en vez de fallar en silencio.
