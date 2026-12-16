@@ -32,10 +32,10 @@ export default function MemoryGame({ t }) {
     if (locked || flipped.includes(idx) || cards[idx].matched) return;
     const next = [...flipped, idx];
     setFlipped(next);
+    setMoves((m) => m + 1);
 
     if (next.length === 2) {
       setLocked(true);
-      setMoves((m) => m + 1);
       const [a, b] = next;
       if (cards[a].emoji === cards[b].emoji) {
         setTimeout(() => {
